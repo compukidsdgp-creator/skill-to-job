@@ -19,6 +19,7 @@ def test_levels_are_never_easier_than_the_text():
     assert e.level("Software Engineer", "1+ years experience with Go. 5+ years of experience in software")[0] == 3
     assert e.level("Senior Analyst", "")[0] == 4
     assert e.level("Analyst", "We need good people") == (1, None)
+    assert e.level("Analyst", "A proven track record in audits") == (3, None)
     assert e.level("Graduate Engineer Trainee", "0-1 years of experience")[0] == 0
     assert e.level("Program Manager, Graduate Hiring", "")[0] == 4
     assert e.level("Support Associate", "0-1 years of experience") == (0, 0)

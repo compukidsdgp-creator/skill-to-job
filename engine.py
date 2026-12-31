@@ -25,6 +25,7 @@ INDIA = re.compile(r"\bindia\b", re.I)
 REMOTE = re.compile(r"\bremote\b|work from home|\banywhere\b", re.I)
 SENIOR = re.compile(r"senior|\bsr\b|\blead\b|principal|staff|manager|director|\bhead\b|architect|\bvp\b|\bavp\b|president|chief|partner\b|\bii+\b|\biv\b|\b[23]\b|enterprise account|strategic account|\bmgr\b|\bagm\b|\bdgm\b", re.I)
 ENTRY = re.compile(r"\bintern(ship)?\b|trainee|apprentice|fresher|\bgraduate\b|entry.level|campus|new grad", re.I)
+DEMANDS = re.compile(r"proven (track|experience|success|ability|record)|track record|extensive experience|deep (expertise|experience|knowledge)|(strong|solid|significant|prior|previous|relevant|hands-on) (\w+ ){0,2}experience|years of|seasoned|expertise in|experienced", re.I)
 YEARS = re.compile(r"(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|—|to)\s*(\d{1,2})\s*\+?)?\s*(?:years|yrs|year)", re.I)
 # order matters: the first that fits the title wins
 SECTORS = [("retail", r"\bstore\b|\bretail\b|sales associate|fashion|beauty advis|cashier|visual merch|butcher|department manager"), ("health", r"nurse|doctor|medical|pharma|clinical|hospital|formulation|regulatory affairs|patient"), ("security", r"security|\bsoc\b|penetration|threat"), ("data", r"\bdata\b|machine learning|\bml\b|\bai\b|analytics|scientist|\bbi\b|business analyst|insights"), ("design", r"design(er)?\b(?!.*(engineer|verification))|\bux\b|\bui\b|creative|video|graphic|animat"),
@@ -137,11 +138,11 @@ def years(text):
 
 
 def level(title, text):
-    """0 clearly for beginners, 1 no years given, 2 one to two years, 3 three to five, 4 more or a senior title. And the years."""
+    """0 clearly for beginners, 1 no years given and nothing in the text demands experience, 2 one to two years, 3 three to five, 4 more or a senior title. And the years."""
     y, entry = years(title + " experience . " + text), ENTRY.search(title) and not SENIOR.search(re.sub(r"\b(graduate|intern).*", "", title, flags=re.I))
     if entry and (y or 0) <= 2: return 0, y
     if SENIOR.search(title): return 4 if y is None or y >= 5 else 3, y
-    if y is None: return 1, None
+    if y is None: return (3 if DEMANDS.search(text) or re.search(r"account executive|product manag", title, re.I) else 1), None
     return (0 if y == 0 else 2 if y <= 2 else 3 if y <= 5 else 4), y
 
 
