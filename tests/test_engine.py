@@ -66,3 +66,8 @@ def test_known_pages_are_not_read_again(monkeypatch):
 
 def test_title_can_name_the_years():
     assert e.level("Product Manager Payments | Experience : 5-8 yrs", "")[0] == 4
+
+
+def test_sectors_of_everyday_jobs():
+    for t, s in (("Commis - Asian", "hotel"), ("TELECALLING EXECUTIVE", "support"), ("Accounts Executive", "finance"), ("Staff Nurse", "health"), ("Sales Associate", "retail"), ("Backend Engineer", "software"), ("Key Account Manager", "sales"), ("Cookie Policy Analyst", "operations")):
+        assert next(k for k, r in e.SECTORS if r.search(t)) == s, t
