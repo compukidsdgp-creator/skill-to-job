@@ -23,7 +23,7 @@ CITIES = {"Bengaluru": "bengaluru|bangalore", "Mumbai": "mumbai|thane", "Pune": 
 CITY = {k: re.compile(rf"\b(?:{v})\b", re.I) for k, v in CITIES.items()}
 INDIA = re.compile(r"\bindia\b", re.I)
 REMOTE = re.compile(r"\bremote\b|work from home|\banywhere\b", re.I)
-SENIOR = re.compile(r"senior|\bsr\b|\blead\b|principal|staff|manager|director|\bhead\b|architect|\bvp\b|\bavp\b|president|chief|partner\b|\bii+\b|\biv\b|\b[23]\b|enterprise account|strategic account|\bmgr\b|\bagm\b|\bdgm\b", re.I)
+SENIOR = re.compile(r"senior|\bsr\b|\blead(er)?\b|principal|staff|manager|director|\bhead\b|architect|\bvp\b|\bavp\b|president|chief|partner\b|\bii+\b|\biv\b|\b[23]\b|enterprise account|strategic account|\bmgr\b|\b[ad]?gm\b", re.I)
 ENTRY = re.compile(r"\bintern(ship)?\b|trainee|apprentice|fresher|\bgraduate\b|entry.level|campus|new grad", re.I)
 DEMANDS = re.compile(r"proven (track|experience|success|ability|record)|track record|extensive experience|deep (expertise|experience|knowledge)|(strong|solid|significant|prior|previous|relevant|hands-on) (\w+ ){0,2}experience|years of|seasoned|expertise in|experienced", re.I)
 YEARS = re.compile(r"(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|—|to)\s*(\d{1,2})\s*\+?)?\s*(?:years|yrs|year)", re.I)
@@ -74,6 +74,7 @@ def board(ats, s):
         return d and [(j["title"], " ".join([j.get("location") or "", *(x.get("location", "") for x in j.get("secondaryLocations") or []), "remote" if j.get("isRemote") else ""]), j.get("publishedAt") or "", j["jobUrl"], j.get("descriptionPlain"), None) for j in d["jobs"]]
 
 
+HOME = {"successfactors:careers.trentlimited.com": ("retail", ("other", "operations")), "oracle:fa-evuf-saasfaprod1.fa.ocs.oraclecloud.com/CX_1": ("support", ("other", "operations"))}      # a shop chain and a call centre: their plain titles belong to one sector
 PER_NIGHT = 400           # new job pages of one company in one night; the rest follows in the next nights
 
 
@@ -196,6 +197,7 @@ def merge(got, old, today):
         for j in jobs:
             r = j if isinstance(j, dict) else row(j, today)
             if r and (r["t"], tuple(r["c"])) not in seen: seen.add((r["t"], tuple(r["c"]))); rows.append(r)
+        if key in HOME: rows = [dict(r, s=HOME[key][0]) if r["s"] in HOME[key][1] else r for r in rows]
         name = NAMES.get(key) or next((clean(j[5]) for j in jobs if not isinstance(j, dict) and j[5]), None) or s.replace("-", " ").title()
         if rows: co[key] = dict(name=name, ok=day, rows=rows)
     done = {}                                  # the same company on two systems: the bigger list stays
