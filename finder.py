@@ -23,7 +23,7 @@ SITES, FOUND = HERE / "data/sites.json", HERE / "found.json"
 MAX, PAUSE, AGAIN = 7, 2, 90                                       # pages of a company, seconds, days until a site without a careers page is looked at again
 FINAL = ("robots.txt says no", "the door is closed", "the terms say no")
 LINK = re.compile(r"career|\bjobs?\b|join.?us|work.?with.?us|opening|vacanc|we.?re.?hiring", re.I)
-TERMS = re.compile(r"terms|disclaimer|legal", re.I)
+TERMS = re.compile(r"(?!.*(cookie|privacy|faq|return|refund|shipping))(.*(terms|term-|disclaimer|legal))", re.I)
 NO = re.compile(r"(?=.*(robot|spider|scrap|crawl|data.?min|harvest|automat(ed|ic) (means|quer|tool|process|access|system|device|program)))(?=.*(not |prohibit|without|forbid|restrict|refrain))", re.I)
 OPEN = {"greenhouse": r"(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io/(?:embed/job_board(?:/js)?\?for=)?([a-z0-9_-]+)", "lever": r"jobs\.lever\.co/([\w-]+)", "ashby": r"jobs\.ashbyhq\.com/([\w.%-]+)", "zoho": r"([\w-]+\.zohorecruit\.(?:in|com))"}
 LATER = {"workday": r"[\w-]+\.wd\d+\.myworkdayjobs\.com/[\w/-]*", "oracle": r"[\w.-]+oraclecloud\.com/hcmUI/CandidateExperience/\w+/sites/[\w-]+", "successfactors": r"career\d*\.(?:successfactors|sapsf)\.\w+|rmkcdn|jobs2web", "darwinbox": r"[\w.-]+\.darwinbox\.\w+", "ripplehire": r"[\w-]+\.ripplehire\.com", "peoplestrong": r"[\w-]+\.peoplestrong\.com", "keka": r"[\w-]+\.keka\.com", "turbohire": r"[\w-]*\.?turbohire\.co", "mynexthire": r"[\w-]+\.mynexthire\.com", "phenom": r"phenompeople"}
@@ -69,7 +69,7 @@ class Site:
         p = up.urlparse(u); k = p.netloc
         if k not in self.rules:
             x = self.page(f"{p.scheme}://{k}/robots.txt"); r = rp.RobotFileParser()
-            if x is None or x.status_code >= 500 or x.status_code in (401, 403, 429): r.disallow_all = True
+            if x is None or x.status_code >= 500 or x.status_code in (401, 403, 429): r.disallow_all, r.said = True, x.status_code if x is not None else 0
             else: r.parse(x.text.splitlines() if x.status_code == 200 and "<html" not in x.text[:500].lower() else []); r.modified()
             self.rules[k] = r
         return self.rules[k].can_fetch("SkillToJob", u)
@@ -88,17 +88,20 @@ def visit(h):
     s, out = Site(), dict(state="", on=dt.datetime.now(engine.IST).date().isoformat())
 
     def end(state): out.update(state=state, pages=s.n); return out
-    base = None
+    base, why = None, []
     for u in (f"https://www.{h}/", f"https://{h}/"):
         if not s.may(u):
-            if s.rules[up.urlparse(u).netloc].disallow_all: continue
+            if s.rules[up.urlparse(u).netloc].disallow_all: why.append(s.rules[up.urlparse(u).netloc].said); continue
             return end("robots.txt says no")
         x = s.page(u)
         if x is not None and x.status_code in (401, 403, 406, 429, 451): return end("the door is closed")
         if x is not None and x.status_code == 200: base = x; break
-    if base is None: return end("no answer")
+        why.append(x.status_code if x is not None else 0)
+    if base is None:
+        out["why"] = why
+        return end("the door is closed" if set(why) & {401, 403, 429} else "no answer")
     L = links(base)
-    t = sorted((u for u, w in L if TERMS.search(w + " " + up.urlparse(u).path) and host(u) == host(base.url)), key=lambda u: not re.search("term", u, re.I))
+    t = sorted((u for u, w in L if (TERMS.match(w) or TERMS.match(up.urlparse(u).path)) and host(u) == host(base.url)), key=lambda u: not re.search("term", u, re.I))
     if t and s.may(t[0]):
         x = s.page(t[0])
         bad = [q for q in re.split(r"(?<=[.;])\s", words(x.text)) if NO.search(q)] if x is not None and x.status_code == 200 else []
@@ -106,6 +109,11 @@ def visit(h):
         if bad: return end("the terms say no")
     C = sorted({u for u, w in L if LINK.search(w) or LINK.search(up.urlparse(u).path)}, key=lambda u: (bool(CLOSED.search(u)), not re.search(r"career|job", u, re.I), len(u)))
     C = [u for u in C if not CLOSED.search(u)]
+    if not C:                                                             # many have it on an address of its own
+        for u in (f"https://careers.{h}/", up.urljoin(base.url, "/careers")):
+            if not s.may(u): continue
+            x = s.page(u)
+            if x is not None and x.status_code == 200 and LINK.search(words(x.text)[:5000]) and x.url.rstrip("/") != base.url.rstrip("/"): C = [x.url]; break
     if not C: return end("no careers page")
     todo, seen, deep = [C[0]], [], ""
 
@@ -142,8 +150,8 @@ def chosen(sites, seeds, today, n):
     """First the sectors with many beginner jobs (the order of seeds.json), then the rest. A final no is never asked again."""
     def due(h):
         x = sites.get(h)
-        return not x or (x["state"] not in FINAL and x["state"] in ("no answer", "no careers page", "careers page does not open") and (today - dt.date.fromisoformat(x["on"])).days >= AGAIN)
-    return [h for h in seeds if due(h)][:n]
+        return not x or (x["state"] not in FINAL and x["state"] in ("no answer", "no careers page", "careers page does not open") and (today - dt.date.fromisoformat(x["on"])).days >= (7 if x.get("tries", 1) < 2 else AGAIN))
+    return [h for h in seeds if due(h)][:n]                               # no answer: once more after a week, then every 90 days
 
 
 def test_found(h, x, today):
@@ -166,7 +174,7 @@ def main(n=60):
     names = {h: n for g in seeds.values() for h, n in g.items()}
     todo = chosen(sites, names, today, n); known = {(k, v) for k, l in load(HERE / "boards.json", {}).items() for v in l} | {(k, v) for k, l in found.items() for v in l}
     with cf.ThreadPoolExecutor(12) as x:
-        for h, r in zip(todo, x.map(lambda h: _safe(h), todo)): sites[h] = dict(n=names[h], **r)
+        for h, r in zip(todo, x.map(lambda h: _safe(h), todo)): sites[h] = dict(n=names[h], tries=sites.get(h, {}).get("tries", 0) + 1, **r)
     new = []
     for h in todo:
         r = sites[h]; print(f"  {h:28} {r['state']:26} {r.get('pages')} pages", r.get("open") or r.get("later") or "", flush=True)

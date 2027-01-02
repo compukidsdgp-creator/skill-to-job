@@ -110,3 +110,15 @@ def test_found_boards_join_the_engine(tmp_path, monkeypatch):
     monkeypatch.setattr(e, "HERE", tmp_path); monkeypatch.setattr(e, "NAMES", {})
     (tmp_path / "found.json").write_text(json.dumps({"lever": {"a": "Acme", "old": "Old"}, "zoho": {"b.zohorecruit.in": "Bee"}}))
     assert e.with_found({"lever": ["old"]}) == {"lever": ["old", "a"], "zoho": ["b.zohorecruit.in"]} and e.NAMES["zoho:b.zohorecruit.in"] == "Bee"
+
+
+def test_careers_on_its_own_address(web):
+    pages, asked = web
+    pages.update({"https://www.a.com/": "<a href='/cookie-policy'>Legal cookie policy</a><p>built by script</p>", "https://careers.a.com/": "Open jobs <a href='https://jobs.lever.co/acme'>see openings</a>"})
+    x = f.visit("a.com")
+    assert x["open"] == {"lever": "acme"} and "terms" not in x and len(asked) <= 7
+
+
+def test_no_answer_is_asked_again_after_a_week_then_rarely():
+    s = lambda days, tries: {"a": dict(state="no answer", on=(DAY - dt.timedelta(days)).isoformat(), tries=tries)}
+    assert [bool(f.chosen(s(d, t), {"a": "A"}, DAY, 1)) for d, t in ((3, 1), (8, 1), (8, 2), (91, 2))] == [False, True, False, True]
