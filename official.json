@@ -1,4 +1,6 @@
-{"checked":"2026-12-31","cards":[
+{
+"checked":"2027-01-02",
+"cards":[
 {"k":"start","n":"NATS apprenticeships","u":"https://nats.education.gov.in","for":["grad","dip"],"en":"Paid training in companies and offices for diploma holders and graduates. You earn while you learn.","hi":"Diploma और graduate के लिए कंपनियों और दफ़्तरों में paid training। सीखते हुए कमाई।"},
 {"k":"start","n":"NAPS apprenticeships","u":"https://www.apprenticeshipindia.gov.in","for":["dip","c12","grad","college"],"en":"Apprenticeships in many trades and offices, also after ITI, Class 10 or Class 12.","hi":"कई trades और दफ़्तरों में apprenticeship, ITI, Class 10 या 12 के बाद भी।"},
 {"k":"start","n":"PM Internship Scheme","u":"https://pminternship.mca.gov.in","for":["college","grad","dip","c12"],"en":"Internships in large companies. The age and education limits stand on the portal.","hi":"बड़ी कंपनियों में internship। उम्र और पढ़ाई की शर्तें portal पर हैं।"},
@@ -30,5 +32,34 @@
 {"k":"emp","n":"Fortis Healthcare","u":"https://www.fortishealthcare.com","s":["health"]},
 {"k":"emp","n":"Apollo Hospitals","u":"https://www.apollohospitals.com/careers","s":["health"]},
 {"k":"emp","n":"Taj Hotels (IHCL)","u":"https://careers.ihcltata.com","s":["hotel","support","operations","retail"]},
-{"k":"emp","n":"Flipkart","u":"https://www.flipkartcareers.com","s":["retail","operations","software","data","marketing"]}
+{"k":"emp","n":"Flipkart","u":"https://www.flipkartcareers.com","s":["retail","operations","software","data","marketing"]},
+{"k":"emp","n":"Lemon Tree Hotels","u":"https://careers.lemontreehotels.com/","s":["hotel"]},
+{"k":"emp","n":"Sarovar Hotels","u":"https://www.sarovarhotels.com/careers","s":["hotel"]},
+{"k":"emp","n":"The Leela","u":"https://www.theleela.com/careers","s":["hotel"]},
+{"k":"emp","n":"Royal Orchid Hotels","u":"https://www.royalorchidhotels.com/career","s":["hotel"]},
+{"k":"emp","n":"Third Wave Coffee","u":"https://thirdwavecoffee.in/pages/career","s":["hotel","retail"]},
+{"k":"emp","n":"Devyani International (KFC, Pizza Hut)","u":"https://dil-rjcorp.com/career/","s":["hotel","retail","operations"]},
+{"k":"emp","n":"Fabindia","u":"https://www.fabindia.com/pages/careers","s":["retail","design"]},
+{"k":"emp","n":"Vijay Sales","u":"https://www.vijaysales.com/careers","s":["retail","sales"]},
+{"k":"emp","n":"Kalyan Jewellers","u":"https://careers.kalyanjewellers.company/explore","s":["retail","sales"]},
+{"k":"emp","n":"More Retail","u":"https://more.in/careers","s":["retail","operations"]},
+{"k":"emp","n":"Metro Brands","u":"https://metrobrands.com/careers","s":["retail","sales"]},
+{"k":"emp","n":"TaskUs","u":"https://www.taskus.com/careers/","s":["support","operations"]},
+{"k":"emp","n":"iEnergizer","u":"https://www.ienergizer.com/?page_id=626","s":["support","operations"]},
+{"k":"emp","n":"Altruist","u":"https://www.altruistindia.com/careers","s":["support","sales"]},
+{"k":"emp","n":"Cogent E Services","u":"https://cogentinfo.com/careers","s":["support","sales"]},
+{"k":"emp","n":"HGS","u":"https://www.joinhgs.com/us/en","s":["support","operations"]},
+{"k":"emp","n":"Firstsource","u":"https://www.firstsource.com/careers","s":["support","operations","health"]},
+{"k":"emp","n":"Medanta","u":"https://www.medanta.org/careers","s":["health"]},
+{"k":"emp","n":"KIMS Hospitals","u":"https://www.kimshospitals.com/careers/","s":["health"]},
+{"k":"emp","n":"Cloudnine","u":"https://www.cloudninecare.com/career","s":["health"]},
+{"k":"emp","n":"CARE Hospitals","u":"https://www.carehospitals.com/careers","s":["health"]},
+{"k":"emp","n":"Aravind Eye Care","u":"https://aravind.org/careers/","s":["health"]},
+{"k":"emp","n":"Portea","u":"https://www.portea.com/careers/","s":["health"]},
+{"k":"emp","n":"Star Health","u":"https://www.starhealth.in/careers/","s":["finance","sales","support"]},
+{"k":"emp","n":"Shriram Finance","u":"https://www.shriramfinance.in/careers","s":["finance","sales"]},
+{"k":"emp","n":"Manappuram Finance","u":"https://www.manappuram.com/careers","s":["finance","sales"]},
+{"k":"emp","n":"RBL Bank","u":"https://www.rbl.bank.in/careers","s":["finance","sales","support"]},
+{"k":"emp","n":"Angel One","u":"https://www.angelone.in/careers","s":["finance","sales","software"]},
+{"k":"emp","n":"PhonePe","u":"https://www.phonepe.com/careers/","s":["software","support","operations"]}
 ]}

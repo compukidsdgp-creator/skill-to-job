@@ -23,7 +23,7 @@ SITES, FOUND = HERE / "data/sites.json", HERE / "found.json"
 MAX, PAUSE, AGAIN = 7, 2, 90                                       # pages of a company, seconds, days until a site without a careers page is looked at again
 FINAL = ("robots.txt says no", "the door is closed", "the terms say no")
 LINK = re.compile(r"career|\bjobs?\b|join.?us|work.?with.?us|opening|vacanc|we.?re.?hiring", re.I)
-TERMS = re.compile(r"(?!.*(cookie|privacy|faq|return|refund|shipping))(.*(terms|term-|disclaimer|legal))", re.I)
+TERMS = re.compile(r"(?!.*(cookie|privacy|faq|return|refund|shipping))(.*(\bterms\b|_terms|\bterms?[-_ ]?(cond|of|and|use)|disclaimer|legal))", re.I)
 NO = re.compile(r"(?=.*(robot|spider|scrap|crawl|data.?min|harvest|automat(ed|ic) (means|quer|tool|process|access|system|device|program)))(?=.*(not |prohibit|without|forbid|restrict|refrain))", re.I)
 OPEN = {"greenhouse": r"(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io/(?:embed/job_board(?:/js)?\?for=)?([a-z0-9_-]+)", "lever": r"jobs\.lever\.co/([\w-]+)", "ashby": r"jobs\.ashbyhq\.com/([\w.%-]+)", "zoho": r"([\w-]+\.zohorecruit\.(?:in|com))"}
 LATER = {"workday": r"[\w-]+\.wd\d+\.myworkdayjobs\.com/[\w/-]*", "oracle": r"[\w.-]+oraclecloud\.com/hcmUI/CandidateExperience/\w+/sites/[\w-]+", "successfactors": r"career\d*\.(?:successfactors|sapsf)\.\w+|rmkcdn|jobs2web", "darwinbox": r"[\w.-]+\.darwinbox\.\w+", "ripplehire": r"[\w-]+\.ripplehire\.com", "peoplestrong": r"[\w-]+\.peoplestrong\.com", "keka": r"[\w-]+\.keka\.com", "turbohire": r"[\w-]*\.?turbohire\.co", "mynexthire": r"[\w-]+\.mynexthire\.com", "phenom": r"phenompeople"}
@@ -162,6 +162,14 @@ def test_found(h, x, today):
         rows = [r for r in (j if isinstance(j, dict) else engine.row(j, today) for j in got or []) if r]
         print("    try", h, k, v, None if got is None else len(got), "India", len(rows), flush=True)
         if rows: return k, v, len(rows)
+    m = re.match(r"([\w.-]+)/hcmUI/CandidateExperience/\w+/sites/([\w-]+)", (x.get("later") or {}).get("oracle", ""))
+    if m:                                                                 # a career site made with Oracle: the engine has a reader for it
+        a = f"https://{m[1]}/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
+        may = Site().may(a) and Site().may(f"https://{m[1]}/hcmUI/CandidateExperience/en/sites/{m[2]}/jobs")
+        d = engine.get(a + f"?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber={m[2]},limit=25,offset=0") if may else None
+        L = ((d or {}).get("items") or [{}])[0]; ours = sum(j.get("PrimaryLocationCountry") == "IN" for j in L.get("requisitionList") or [])
+        print("    try", h, "oracle", m[1], m[2], "robots", may, "openings", L.get("TotalJobsCount"), "India in the first 25:", ours, flush=True)
+        if ours: return "oracle", f"{m[1]}/{m[2]}", L.get("TotalJobsCount")
     if x.get("india"): return "jobposting", x["list"], x["india"]          # seen in the visit itself: no more pages of this company tonight
     return None
 
@@ -172,13 +180,15 @@ def main(n=60):
     sites, seeds, found = load(SITES, {}), load(HERE / "seeds.json", {}), load(FOUND, {})
     if "--seeds" in sys.argv or "wikidata" not in seeds: seeds = wikidata(seeds); (HERE / "seeds.json").write_text(json.dumps(seeds, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     names = {h: n for g in seeds.values() for h, n in g.items()}
-    todo = chosen(sites, names, today, n); known = {(k, v) for k, l in load(HERE / "boards.json", {}).items() for v in l} | {(k, v) for k, l in found.items() for v in l}
+    only = [a for a in sys.argv[1:] if "." in a]                          # python3 finder.py groww.in: look at this one again
+    todo = only or chosen(sites, names, today, n); known = {(k, v) for k, l in load(HERE / "boards.json", {}).items() for v in l} | {(k, v) for k, l in found.items() for v in l}
     with cf.ThreadPoolExecutor(12) as x:
         for h, r in zip(todo, x.map(lambda h: _safe(h), todo)): sites[h] = dict(n=names[h], tries=sites.get(h, {}).get("tries", 0) + 1, **r)
     new = []
-    for h in todo:
+    for h in todo + [h for h, x in sites.items() if "oracle" in (x.get("later") or {}) and not x.get("live") and not x.get("tried") and x["state"] not in FINAL and h not in todo]:
         r = sites[h]; print(f"  {h:28} {r['state']:26} {r.get('pages')} pages", r.get("open") or r.get("later") or "", flush=True)
-        t = test_found(h, r, today) if r["state"] in ("open board", "job notes in the page") else None
+        t = test_found(h, r, today) if r["state"] in ("open board", "job notes in the page") or "oracle" in (r.get("later") or {}) and r["state"] not in FINAL else None
+        if "oracle" in (r.get("later") or {}): r["tried"] = today.isoformat()
         if t and t[:2] not in known: found.setdefault(t[0], {})[t[1]] = names[h]; r["live"] = t[0]; new.append((names[h], t[0], t[2])); known.add(t[:2])
     SITES.parent.mkdir(exist_ok=True)
     SITES.write_text("{\n" + ",\n".join(f"{json.dumps(k)}:{json.dumps(v, ensure_ascii=False)}" for k, v in sorted(sites.items())) + "\n}\n", encoding="utf-8")
@@ -207,4 +217,4 @@ def _safe(h):
     except Exception as e: return dict(state="no answer", why=type(e).__name__, on=dt.datetime.now(engine.IST).date().isoformat(), pages=0)
 
 
-if __name__ == "__main__": main(*map(int, sys.argv[1:2]))
+if __name__ == "__main__": main(*(int(a) for a in sys.argv[1:] if a.isdigit()))

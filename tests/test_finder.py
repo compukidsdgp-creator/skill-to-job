@@ -122,3 +122,17 @@ def test_careers_on_its_own_address(web):
 def test_no_answer_is_asked_again_after_a_week_then_rarely():
     s = lambda days, tries: {"a": dict(state="no answer", on=(DAY - dt.timedelta(days)).isoformat(), tries=tries)}
     assert [bool(f.chosen(s(d, t), {"a": "A"}, DAY, 1)) for d, t in ((3, 1), (8, 1), (8, 2), (91, 2))] == [False, True, False, True]
+
+
+def test_oracle_sites_go_to_the_engine_only_when_robots_allow(web, monkeypatch):
+    pages, _ = web
+    x = dict(state="other system", later={"oracle": "abc.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1"})
+    monkeypatch.setattr(e, "get", lambda u: {"items": [{"TotalJobsCount": 40, "requisitionList": [{"PrimaryLocationCountry": "IN"}]}]})
+    assert f.test_found("a.com", x, DAY) == ("oracle", "abc.fa.ocs.oraclecloud.com/CX_1", 40)
+    pages["https://abc.fa.ocs.oraclecloud.com/robots.txt"] = "User-agent: *\nDisallow: /"
+    assert f.test_found("a.com", x, DAY) is None
+
+
+def test_which_page_has_the_terms():
+    for x in ("/terms-of-use", "/term-condition", "Terms and Conditions", "/legal/", "Disclaimer", "/terms.html"): assert f.TERMS.match(x), x
+    for x in ("/funds/long-term-value-fund", "/cookie-policy/legal", "Returns", "determined"): assert not f.TERMS.match(x), x
