@@ -170,18 +170,30 @@ def one(a, old, today):
     try:
         if a[0] in ("successfactors", "oracle"):
             return a, globals()[a[0]](a[1], {r["u"]: r for r in old.get(":".join(a), {}).get("rows", [])}, today)
+        if a[0] in ("zoho", "jobposting"):
+            import readers
+            return a, getattr(readers, a[0])(a[1], {r["u"]: r for r in old.get(":".join(a), {}).get("rows", [])}, today)
         return a, board(*a)
     except Exception as e: print("reader failed", a, type(e).__name__); return a, None
 
 
 def collect(boards, old, today):
     """Each hiring system is asked by one worker, one page at a time."""
-    def system(ats):
+    def system(l):
         out = []
-        for s in boards[ats]: out.append(one((ats, s), old, today)); time.sleep(.3)
+        for a in l: out.append(one(a, old, today)); time.sleep(.3)
         return out
-    with cf.ThreadPoolExecutor(len(boards)) as x: got = [r for l in x.map(system, boards) for r in l]
-    return got
+    jobs = [[(ats, s) for s in l] for ats, l in boards.items() if ats != "jobposting"] + [[("jobposting", s) for s in list(boards.get("jobposting", []))[i::8]] for i in range(8)]      # career pages: every company has its own website, so eight at a time
+    with cf.ThreadPoolExecutor(len(jobs)) as x: return [r for l in x.map(system, jobs) for r in l]
+
+
+def with_found(boards):
+    """The boards written by hand, plus what the finder (finder.py) has found and tested."""
+    f = HERE / "found.json"
+    for ats, l in (json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}).items():
+        boards[ats] = [*boards.get(ats, []), *(s for s in l if s not in boards.get(ats, []))]
+        for s, n in l.items(): NAMES.setdefault(f"{ats}:{s}", n)
+    return boards
 
 
 def merge(got, old, today):
@@ -223,7 +235,7 @@ def pack(co, now):
 def main():
     now = dt.datetime.now(IST); today = now.date(); DATA.mkdir(exist_ok=True)
     f = DATA / "companies.json"; old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-    boards = json.loads((HERE / "boards.json").read_text()); got = collect(boards, old, today); new = merge(got, old, today); ok, a, b = guard(new, old)
+    boards = with_found(json.loads((HERE / "boards.json").read_text())); got = collect(boards, old, today); new = merge(got, old, today); ok, a, b = guard(new, old)
     c = collections.Counter(r["l"] for v in new.values() for r in v["rows"])
     print(f"{sum(j is not None for _, j in got)} of {len(got)} boards answered, {len(new)} companies, {b} openings in India (before: {a}), levels {dict(sorted(c.items()))}")
     if not ok and "--force" not in sys.argv: sys.exit("GUARD: the number changed too much, so yesterday's list stays")
