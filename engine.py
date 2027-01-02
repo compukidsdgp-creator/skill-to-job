@@ -74,7 +74,7 @@ def board(ats, s):
         return d and [(j["title"], " ".join([j.get("location") or "", *(x.get("location", "") for x in j.get("secondaryLocations") or []), "remote" if j.get("isRemote") else ""]), j.get("publishedAt") or "", j["jobUrl"], j.get("descriptionPlain"), None) for j in d["jobs"]]
 
 
-HOME = {"successfactors:careers.trentlimited.com": ("retail", ("other", "operations")), "oracle:fa-evuf-saasfaprod1.fa.ocs.oraclecloud.com/CX_1": ("support", ("other", "operations"))}      # a shop chain and a call centre: their plain titles belong to one sector
+HOME = {"oracle:iaceiz.fa.ocs.oraclecloud.com/CX_1": ("support", ("other", "operations")), "successfactors:careers.trentlimited.com": ("retail", ("other", "operations")), "oracle:fa-evuf-saasfaprod1.fa.ocs.oraclecloud.com/CX_1": ("support", ("other", "operations"))}      # a shop chain and a call centre: their plain titles belong to one sector
 PER_NIGHT = 400           # new job pages of one company in one night; the rest follows in the next nights
 
 
