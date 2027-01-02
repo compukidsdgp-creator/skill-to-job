@@ -7,7 +7,7 @@ The engine behind [pythonforai.in/skill-to-job.html](https://pythonforai.in/skil
 - `data/openings.json` is what the website reads. `data/history.csv` shows the growth.
 - `official.json` holds hand-checked links to government exams, apprenticeships and employers that do not allow programs.
 
-**Rules.** Only public boards and career sites whose rules for programs (robots.txt) allow it and whose terms, as far as we found them, do not forbid it. Our own name in every request, pauses between pages, no login, no detours. The finder asks robots.txt first, opens at most 7 pages of a company with 2 seconds between them, and a refusal (robots.txt, terms or a closed door) is final. SmartRecruiters, Naukri, LinkedIn and Indeed are not read.
+**Rules.** Only public boards and career sites whose rules for programs (robots.txt) allow it and whose terms, as far as we found them, do not forbid it. Our own name in every request, pauses between pages, no login, no detours. The finder asks robots.txt first, opens at most 7 pages of a company with 2 seconds between them, and a refusal (robots.txt, terms or a closed door) is final. A company site without a page of terms waits until a person has looked. SmartRecruiters, Naukri, LinkedIn and Indeed are not read.
 
 **Your company should not be listed, or something is wrong?** Open an issue here, and it is removed within a day.
 

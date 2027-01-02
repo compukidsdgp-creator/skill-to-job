@@ -189,6 +189,7 @@ def main(n=60):
         r = sites[h]; print(f"  {h:28} {r['state']:26} {r.get('pages')} pages", r.get("open") or r.get("later") or "", flush=True)
         t = test_found(h, r, today) if r["state"] in ("open board", "job notes in the page") or "oracle" in (r.get("later") or {}) and r["state"] not in FINAL else None
         if "oracle" in (r.get("later") or {}): r["tried"] = today.isoformat()
+        if t and t[0] in ("oracle", "jobposting") and not r.get("terms"): print("    waits: no page with terms found, so a person looks first", h); r["waits"] = "terms not found"; t = None
         if t and t[:2] not in known: found.setdefault(t[0], {})[t[1]] = names[h]; r["live"] = t[0]; new.append((names[h], t[0], t[2])); known.add(t[:2])
     SITES.parent.mkdir(exist_ok=True)
     SITES.write_text("{\n" + ",\n".join(f"{json.dumps(k)}:{json.dumps(v, ensure_ascii=False)}" for k, v in sorted(sites.items())) + "\n}\n", encoding="utf-8")

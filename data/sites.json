@@ -34,7 +34,7 @@
 "dil-rjcorp.com":{"n": "Devyani International (KFC, Pizza Hut)", "state": "a card with a link", "on": "2027-01-02", "terms": "https://dil-rjcorp.com/terms-and-conditions/", "careers": "https://dil-rjcorp.com/career/", "pages": 7},
 "dmartindia.com":{"n": "DMart", "state": "no careers page", "on": "2027-01-02", "pages": 2},
 "dragarwals.com":{"n": "Dr Agarwals", "tries": 1, "state": "no answer", "on": "2027-01-02", "why": [0, 0], "pages": 2},
-"eclerx.com":{"n": "eClerx", "tries": 1, "state": "careers page does not open", "on": "2027-01-02", "later": {"oracle": "fa-ewji-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1"}, "pages": 4, "tried": "2027-01-02", "live": "oracle"},
+"eclerx.com":{"n": "eClerx", "tries": 1, "state": "careers page does not open", "on": "2027-01-02", "later": {"oracle": "fa-ewji-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1"}, "pages": 4, "tried": "2027-01-02", "waits": "terms not found"},
 "equitasbank.com":{"n": "Equitas", "tries": 1, "state": "no answer", "on": "2027-01-02", "why": [503, 503], "pages": 2},
 "fabindia.com":{"n": "Fabindia", "state": "a card with a link", "on": "2027-01-02", "terms": "https://www.fabindia.com/pages/term-of-use", "careers": "https://www.fabindia.com/pages/careers", "pages": 6},
 "federalbank.co.in":{"n": "Federal Bank", "tries": 1, "state": "no careers page", "on": "2027-01-02", "pages": 5},
